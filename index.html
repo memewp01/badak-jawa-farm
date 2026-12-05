@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b2e1d;
+        --ground2: #061d12;
+        --cream: #f7f0d8;
+        --lime: #b7e332;
+        --lime-dim: #7fb069;
+        --amber: #ffb02e;
+        --card: rgba(247, 240, 216, 0.07);
+        --font-display: "Archivo Black", sans-serif;
+        --font-body: "Montserrat", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1080px; height: 1920px; overflow: hidden;
+        background: var(--ground2);
+      }
+      #root {
+        position: relative; width: 100%; height: 100%;
+        font-family: var(--font-body); color: var(--cream);
+        background: radial-gradient(1200px 900px at 50% 18%, #14532d 0%, var(--ground) 55%, var(--ground2) 100%);
+        overflow: hidden;
+      }
+      .clip { position: absolute; inset: 0; }
+      .scene-inner {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; align-items: center;
+        justify-content: space-evenly;
+        padding: 280px 70px 240px 70px;
+      }
+      .chip {
+        font-family: var(--font-body); font-weight: 800; font-size: 34px;
+        letter-spacing: 3px; color: var(--ground2); background: var(--lime);
+        padding: 14px 30px; border-radius: 999px; text-transform: uppercase;
+      }
+      .headline {
+        font-family: var(--font-display); text-align: center;
+        font-size: 104px; line-height: 1.04; color: var(--cream);
+        text-transform: uppercase;
+      }
+      .headline .lime { color: var(--lime); }
+      .headline .amber { color: var(--amber); }
+      .sub {
+        font-weight: 700; font-size: 50px; line-height: 1.35;
+        text-align: center; color: var(--cream); max-width: 900px;
+      }
+      .sub .lime { color: var(--lime); }
+      .sub .amber { color: var(--amber); }
+      .card {
+        background: var(--card); border: 4px solid rgba(183, 227, 50, 0.55);
+        border-radius: 32px; padding: 40px 44px;
+      }
+      .card-amber { border-color: rgba(255, 176, 46, 0.7); }
+      .map-label {
+        font-weight: 800; font-size: 36px; color: var(--ground2);
+        background: var(--cream); padding: 10px 22px; border-radius: 16px;
+        white-space: nowrap;
+      }
+      .bignum {
+        font-family: var(--font-display); font-size: 330px; line-height: 0.95;
+        color: var(--lime);
+      }
+      .leaf { position: absolute; border-radius: 50%; background: #1d5c38; opacity: 0.5; }
+    </style>
+  </head>
+  <body>
+    <!-- shared SVG defs: rhino + pin -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <g id="rhinoShape">
+          <rect x="98" y="176" width="34" height="80" rx="14" fill="#7d868c"/>
+          <rect x="282" y="176" width="34" height="80" rx="14" fill="#7d868c"/>
+          <rect x="146" y="184" width="36" height="80" rx="14" fill="#98a1a6"/>
+          <rect x="322" y="184" width="36" height="80" rx="14" fill="#98a1a6"/>
+          <path d="M52 92 q-26 34 -16 74" stroke="#7d868c" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <circle cx="34" cy="170" r="11" fill="#5f686e"/>
+          <ellipse cx="205" cy="128" rx="148" ry="90" fill="#9aa3a8"/>
+          <ellipse cx="198" cy="158" rx="98" ry="50" fill="#aeb6ba" opacity="0.65"/>
+          <ellipse cx="322" cy="50" rx="15" ry="22" fill="#8b959b" transform="rotate(18 322 50)"/>
+          <circle cx="348" cy="104" r="60" fill="#9aa3a8"/>
+          <ellipse cx="392" cy="128" rx="36" ry="27" fill="#a7b0b5"/>
+          <path d="M398 88 q20 -38 8 -58 q-24 24 -28 50 z" fill="#f2ead2"/>
+          <circle cx="356" cy="96" r="8" fill="#1d2620"/>
+          <circle cx="359" cy="93" r="3" fill="#ffffff"/>
+          <circle cx="402" cy="124" r="4.5" fill="#5f686e"/>
+        </g>
+        <g id="pinShape">
+          <path d="M0 -36 C -22 -36 -36 -21 -36 -5 C -36 15 0 42 0 42 C 0 42 36 15 36 -5 C 36 -21 22 -36 0 -36 Z" fill="#ffb02e"/>
+          <circle cx="0" cy="-6" r="13" fill="#0b2e1d"/>
+        </g>
+      </defs>
+    </svg>
+
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="35"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- background decoration -->
+      <div id="bg" style="position:absolute; inset:0; z-index:0">
+        <div class="leaf" data-layout-ignore="true" style="width:520px; height:520px; left:-180px; top:1180px"></div>
+        <div class="leaf" data-layout-ignore="true" style="width:380px; height:380px; right:-140px; top:240px; background:#17472c"></div>
+        <div class="leaf" data-layout-ignore="true" style="width:240px; height:240px; left:760px; top:1560px; background:#123f27"></div>
+      </div>
+
+      <!-- SCENE 1 · 0-5 hook -->
+      <div id="s1" class="clip" data-start="0" data-duration="5" data-track-index="1" data-track-kind="graphics" style="z-index:1">
+        <div class="scene-inner" id="s1-inner">
+          <div class="chip" id="s1-chip">Fakta Hewan</div>
+          <div class="headline" id="s1-title" style="margin-top:56px">
+            <div class="s1-line">Badak mau</div>
+            <div class="s1-line">dipindahin</div>
+            <div class="s1-line">ke <span class="lime">Jawa?!</span></div>
+          </div>
+          <div id="s1-rhino" style="margin-top:70px; position:relative">
+            <svg width="620" height="390" viewBox="0 0 420 280"><use href="#rhinoShape"/></svg>
+            <div id="s1-q1" style="position:absolute; right:-30px; top:-64px; font-family:var(--font-display); font-size:110px; color:var(--amber)">?</div>
+            <div id="s1-q2" style="position:absolute; right:70px; top:-110px; font-family:var(--font-display); font-size:76px; color:var(--cream)">?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2 · 5-10 emang di Jawa -->
+      <div id="s2" class="clip" data-start="5" data-duration="5" data-track-index="1" data-track-kind="graphics" style="z-index:2">
+        <div class="scene-inner" id="s2-inner">
+          <div class="headline" id="s2-title" style="font-size:88px">
+            <div class="s2-line">Lah… badak jawa kan</div>
+            <div class="s2-line"><span class="lime">emang</span> tinggal</div>
+            <div class="s2-line">di Jawa</div>
+          </div>
+          <div class="card" id="s2-card" style="margin-top:64px; width:940px">
+            <svg width="850" height="270" viewBox="0 0 960 300">
+              <path d="M30 152 L62 120 L122 128 L172 104 L242 112 L302 94 L372 108 L432 92 L502 100 L572 88 L642 98 L712 90 L782 104 L852 96 L908 116 L930 148 L906 180 L840 192 L770 206 L690 197 L620 215 L545 206 L470 221 L395 209 L320 223 L245 211 L175 225 L110 206 L56 191 L28 173 Z" fill="#14532d" stroke="#b7e332" stroke-width="5"/>
+              <g id="s2-pin" transform="translate(52 150)"><use href="#pinShape"/></g>
+            </svg>
+            <div style="display:flex; justify-content:flex-start; margin-top:10px">
+              <div class="map-label" id="s2-label">Ujung Kulon, Banten — ujung barat</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3 · 10-15 kurang dari 100 -->
+      <div id="s3" class="clip" data-start="10" data-duration="5" data-track-index="1" data-track-kind="graphics" style="z-index:3">
+        <div class="scene-inner" id="s3-inner">
+          <div class="sub" id="s3-top" style="font-size:54px">Di seluruh dunia, cuma ada di sini.<br/>Jumlahnya?</div>
+          <div class="bignum" id="s3-num">&lt;100</div>
+          <div class="sub" id="s3-sub">ekor doang. <span class="lime">Itu pun semuanya di Ujung Kulon.</span></div>
+          <div id="s3-rhino" style="margin-top:36px">
+            <svg width="430" height="270" viewBox="0 0 420 280"><use href="#rhinoShape"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4 · 15-20 satu tempat, satu risiko -->
+      <div id="s4" class="clip" data-start="15" data-duration="5" data-track-index="1" data-track-kind="graphics" style="z-index:4">
+        <div class="scene-inner" id="s4-inner">
+          <div class="card card-amber" id="s4-card" style="width:940px; text-align:center">
+            <svg width="120" height="110" viewBox="0 0 120 110" style="margin:0 auto">
+              <path d="M60 8 L114 100 L6 100 Z" fill="#ffb02e"/>
+              <rect x="53" y="38" width="14" height="36" rx="7" fill="#0b2e1d"/>
+              <circle cx="60" cy="86" r="8" fill="#0b2e1d"/>
+            </svg>
+            <div class="headline" id="s4-title" style="font-size:84px; margin-top:26px">
+              <div>Satu tempat,</div>
+              <div><span class="amber">satu risiko</span></div>
+            </div>
+            <div class="sub" id="s4-sub" style="margin-top:30px; font-size:48px">
+              Sekali kena tsunami atau Anak Krakatau meletus…
+            </div>
+            <div class="headline" id="s4-boom" style="font-size:76px; margin-top:34px; color:var(--amber)">Bisa tamat semua</div>
+          </div>
+          <div id="s4-icons" style="margin-top:44px; display:flex; gap:70px; align-items:flex-end">
+            <svg width="220" height="130" viewBox="0 0 220 130">
+              <path d="M0 60 q28 -34 55 0 q28 -34 55 0 q28 -34 55 0 q28 -34 55 0" stroke="#7fd4ff" stroke-width="13" fill="none" stroke-linecap="round"/>
+              <path d="M0 104 q28 -34 55 0 q28 -34 55 0 q28 -34 55 0 q28 -34 55 0" stroke="#4aa8dd" stroke-width="13" fill="none" stroke-linecap="round"/>
+            </svg>
+            <svg width="170" height="140" viewBox="0 0 170 140">
+              <path d="M28 140 L72 52 L98 52 L142 140 Z" fill="#8b959b"/>
+              <path d="M66 52 q-8 -22 10 -30 q4 12 12 8 q-2 -14 8 -20 q16 14 8 34 q10 2 6 12 l-38 0 z" fill="#ff7a3c"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5 · 20-25 wacana Alas Purwo -->
+      <div id="s5" class="clip" data-start="20" data-duration="5" data-track-index="1" data-track-kind="graphics" style="z-index:5">
+        <div class="scene-inner" id="s5-inner">
+          <div class="headline" id="s5-title" style="font-size:82px">
+            <div>Makanya muncul wacana:</div>
+            <div>pindahin sebagian ke <span class="lime">timur</span></div>
+          </div>
+          <div class="card" id="s5-card" style="margin-top:56px; width:940px">
+            <svg width="850" height="330" viewBox="0 0 960 360">
+              <path d="M30 182 L62 150 L122 158 L172 134 L242 142 L302 124 L372 138 L432 122 L502 130 L572 118 L642 128 L712 120 L782 134 L852 126 L908 146 L930 178 L906 210 L840 222 L770 236 L690 227 L620 245 L545 236 L470 251 L395 239 L320 253 L245 241 L175 255 L110 236 L56 221 L28 203 Z" fill="#14532d" stroke="#b7e332" stroke-width="5"/>
+              <path id="s5-arrow" d="M78 168 Q 480 40 862 138" fill="none" stroke="#ffb02e" stroke-width="9" stroke-linecap="butt" stroke-dasharray="100" stroke-dashoffset="100" pathLength="100"/>
+              <path id="s5-head" d="M838 118 L880 132 L848 156 Z" fill="#ffb02e" opacity="0"/>
+              <g transform="translate(52 180)"><use href="#pinShape"/></g>
+              <g id="s5-pin-east" transform="translate(892 146)"><use href="#pinShape"/></g>
+            </svg>
+            <div style="display:flex; justify-content:space-between; margin-top:6px">
+              <div class="map-label">Ujung Kulon</div>
+              <div class="map-label" id="s5-label-east">Alas Purwo, Banyuwangi</div>
+            </div>
+          </div>
+          <div class="sub" id="s5-sub" style="margin-top:40px">Dari ujung barat… ke <span class="lime">ujung timur</span> Jawa</div>
+        </div>
+      </div>
+
+      <!-- SCENE 6 · 25-30 jangan buru-buru -->
+      <div id="s6" class="clip" data-start="25" data-duration="5" data-track-index="1" data-track-kind="graphics" style="z-index:6">
+        <div class="scene-inner" id="s6-inner">
+          <div class="sub" id="s6-top" style="font-size:54px">Tapi banyak pakar bilang:</div>
+          <div class="headline" id="s6-title" style="margin-top:26px">
+            <div>Jangan</div>
+            <div><span class="amber">buru-buru!</span></div>
+          </div>
+          <div id="s6-rhino" style="margin-top:44px; position:relative">
+            <svg width="520" height="330" viewBox="0 0 420 280"><use href="#rhinoShape"/></svg>
+            <div id="s6-sweat-el" style="position:absolute; right:118px; top:-6px">
+              <svg width="44" height="62" viewBox="0 0 44 62"><path d="M22 2 q20 28 20 40 q0 18 -20 18 q-20 0 -20 -18 q0 -12 20 -40" fill="#7fd4ff"/></svg>
+            </div>
+          </div>
+          <div class="sub" id="s6-sub" style="margin-top:26px">Badak itu gampang stres.<br/>Mindahinnya <span class="amber">berisiko banget</span>.</div>
+        </div>
+      </div>
+
+      <!-- SCENE 7 · 30-35 closing -->
+      <div id="s7" class="clip" data-start="30" data-duration="3" data-track-index="1" data-track-kind="graphics" style="z-index:7">
+        <div class="scene-inner" id="s7-inner">
+          <div class="sub" id="s7-top" style="font-size:54px">Status sekarang: <span class="lime">masih wacana</span>, masih dikaji.</div>
+          <div id="s7-rhino" style="margin-top:60px; position:relative; width:640px; height:430px">
+            <svg width="640" height="400" viewBox="0 0 420 280" style="position:absolute; left:0; top:0"><use href="#rhinoShape"/></svg>
+            <div style="position:absolute; left:-30px; bottom:-6px; width:700px; height:170px; background:#5b4632; border-radius:50%"></div>
+            <div style="position:absolute; left:60px; bottom:120px; width:26px; height:26px; background:#8a6d4a; border-radius:50%"></div>
+            <div style="position:absolute; left:520px; bottom:132px; width:20px; height:20px; background:#8a6d4a; border-radius:50%"></div>
+            <div style="position:absolute; left:300px; bottom:150px; width:16px; height:16px; background:#a5825c; border-radius:50%"></div>
+          </div>
+          <div class="sub" id="s7-sub" style="margin-top:44px">Badaknya? Masih santai berendam<br/>di <span class="lime">Ujung Kulon</span>.</div>
+        </div>
+      </div>
+
+      <!-- END CARD · 33-35 -->
+      <div id="s8" class="clip" data-start="33" data-duration="2" data-track-index="2" data-track-kind="graphics" style="z-index:8; background:var(--ground2)">
+        <div class="scene-inner" id="s8-inner" style="justify-content:flex-start; padding-top:560px">
+          <div class="headline" id="s8-title" style="font-size:150px">Badak <span class="lime">Jawa</span></div>
+          <div class="sub" id="s8-sub" style="margin-top:36px; font-size:52px">Spesies paling langka di Jawa —<br/>eh, di <span class="lime">dunia</span>.</div>
+        </div>
+      </div>
+
+      <!-- AUDIO -->
+      <audio id="a-bed" class="clip" data-start="0" data-duration="35" data-track-index="10" src="assets/audio/bed.wav" data-volume="0.32" data-fade-in="1" data-fade-out="1.5"></audio>
+      <audio id="a-w1" class="clip" data-start="4.9" data-duration="0.22" data-track-index="11" src="assets/audio/whoosh.wav" data-volume="0.8"></audio>
+      <audio id="a-w2" class="clip" data-start="9.9" data-duration="0.22" data-track-index="11" src="assets/audio/whoosh.wav" data-volume="0.8"></audio>
+      <audio id="a-w3" class="clip" data-start="14.9" data-duration="0.22" data-track-index="11" src="assets/audio/whoosh.wav" data-volume="0.8"></audio>
+      <audio id="a-w4" class="clip" data-start="19.9" data-duration="0.42" data-track-index="11" src="assets/audio/sweep.wav" data-volume="0.8"></audio>
+      <audio id="a-w5" class="clip" data-start="24.9" data-duration="0.22" data-track-index="11" src="assets/audio/whoosh.wav" data-volume="0.8"></audio>
+      <audio id="a-w6" class="clip" data-start="29.9" data-duration="0.22" data-track-index="11" src="assets/audio/whoosh.wav" data-volume="0.8"></audio>
+      <audio id="a-pop1" class="clip" data-start="6.55" data-duration="0.06" data-track-index="12" src="assets/audio/pop.wav" data-volume="0.9"></audio>
+      <audio id="a-pop2" class="clip" data-start="11.15" data-duration="0.06" data-track-index="12" src="assets/audio/pop.wav" data-volume="0.9"></audio>
+      <audio id="a-pop3" class="clip" data-start="22.5" data-duration="0.06" data-track-index="12" src="assets/audio/pop.wav" data-volume="0.9"></audio>
+      <audio id="a-warn" class="clip" data-start="15.2" data-duration="0.69" data-track-index="12" src="assets/audio/warning.wav" data-volume="0.9"></audio>
+      <audio id="a-arrow" class="clip" data-start="20.45" data-duration="0.42" data-track-index="12" src="assets/audio/sweep.wav" data-volume="0.9"></audio>
+      <audio id="a-splash" class="clip" data-start="30.15" data-duration="1.54" data-track-index="12" src="assets/audio/splash.wav" data-volume="0.85"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // S1 hook
+      tl.fromTo("#s1-chip", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 0.02);
+      tl.fromTo(".s1-line:not(:first-child)", { opacity: 0, y: 60, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.6)", stagger: 0.28 }, 0.15);
+      tl.fromTo("#s1-rhino", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 1.1);
+      tl.fromTo("#s1-rhino svg", { rotation: 0 }, { rotation: -3.5, duration: 0.5, ease: "power2.inOut", transformOrigin: "60% 80%" }, 1.8);
+      tl.fromTo("#s1-q1", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, 1.9);
+      tl.fromTo("#s1-q2", { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, 2.25);
+
+      // S2 emang di Jawa
+      tl.fromTo("#s2-inner", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 5.05);
+      tl.fromTo(".s2-line", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, stagger: 0.22 }, 5.2);
+      tl.fromTo("#s2-card", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 5.9);
+      tl.fromTo("#s2-pin", { scale: 0, transformOrigin: "0px 42px" }, { scale: 1, duration: 0.4, ease: "back.out(2.5)" }, 6.6);
+      tl.fromTo("#s2-label", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 6.85);
+
+      // S3 <100
+      tl.fromTo("#s3-inner", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 10.05);
+      tl.fromTo("#s3-num", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.5)", transformOrigin: "50% 60%" }, 11.2);
+      tl.fromTo("#s3-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.1);
+      tl.fromTo("#s3-rhino", { opacity: 0, x: 90 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 12.4);
+
+      // S4 risiko
+      tl.fromTo("#s4-inner", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 15.05);
+      tl.fromTo("#s4-card", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 15.25);
+      tl.fromTo("#s4-boom", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2)" }, 17.3);
+      tl.fromTo("#s4-icons", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 17.7);
+      tl.fromTo("#s4-icons", { x: -6 }, { x: 6, duration: 0.09, repeat: 9, yoyo: true, ease: "none" }, 18.2);
+
+      // S5 wacana + arrow
+      tl.fromTo("#s5-inner", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 20.05);
+      tl.fromTo("#s5-card", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 20.4);
+      tl.fromTo("#s5-arrow", { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 1.7, ease: "power2.inOut" }, 20.6);
+      tl.fromTo("#s5-head", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 22.2);
+      tl.fromTo("#s5-pin-east", { scale: 0, transformOrigin: "0px 42px" }, { scale: 1, duration: 0.4, ease: "back.out(2.5)" }, 22.35);
+      tl.fromTo("#s5-label-east", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35 }, 22.6);
+      tl.fromTo("#s5-sub", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 23.1);
+
+      // S6 jangan buru-buru
+      tl.fromTo("#s6-inner", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 25.05);
+      tl.fromTo("#s6-title", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.7)", transformOrigin: "50% 50%" }, 25.5);
+      tl.fromTo("#s6-rhino", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 26.1);
+      tl.fromTo("#s6-sweat-el", { opacity: 0, y: -18 }, { opacity: 1, y: 22, duration: 0.7, ease: "power1.in" }, 26.8);
+      tl.to("#s6-sweat-el", { opacity: 0, duration: 0.2 }, 27.5);
+      tl.fromTo("#s6-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 27.3);
+
+      // S7 closing
+      tl.fromTo("#s7-inner", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.45, ease: "expo.out" }, 30.05);
+      tl.fromTo("#s7-rhino", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 30.3);
+      tl.fromTo("#s7-sub", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 31.4);
+
+      // S8 end card
+      tl.fromTo("#s8-inner", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 33.05);
+      tl.fromTo("#s8-sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 33.5);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
