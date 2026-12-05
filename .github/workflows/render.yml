@@ -1,0 +1,51 @@
+name: Render Badak Jawa (HyperFrames)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install HyperFrames CLI
+        run: npm install -g hyperframes
+
+      - name: Ensure headless Chrome
+        run: hyperframes browser ensure
+
+      - name: Check composition
+        run: hyperframes check
+
+      - name: Render MP4
+        run: |
+          mkdir -p renders qa
+          hyperframes render -o renders/badak-jawa-final.mp4
+
+      - name: Probe + QA stills
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of default=noprint_wrappers=1 renders/badak-jawa-final.mp4
+          for t in 2 10 17 23 29 34; do ffmpeg -y -v error -ss $t -i renders/badak-jawa-final.mp4 -frames:v 1 qa/frame-$t.png; done
+          ls -la renders qa
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: badak-jawa-render
+          path: |
+            renders/badak-jawa-final.mp4
+            qa/*.png
+          if-no-files-found: error
